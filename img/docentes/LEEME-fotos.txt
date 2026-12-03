@@ -1,0 +1,45 @@
+Guardá acá la foto de cada docente con este nombre de archivo (jpg cuadrado, mínimo 600x600):
+
+silvana-garcia-marciafava.jpg  →  Silvana García Marciafava
+valeria-bambace.jpg  →  Valeria Bambace
+ornella-zanoto.jpg  →  Ornella Zanoto
+magali-durante.jpg  →  Magalí Durante
+carlota-gonzalez.jpg  →  Carlota González
+paloma-farias.jpg  →  Paloma Farias
+damian-de-luca.jpg  →  Damián De Luca
+maria-florencia-suarez.jpg  →  María Florencia Suárez
+melisa-genaisir.jpg  →  Melisa Genaisir
+luciana.jpg  →  Luciana
+florencia-suarez.jpg  →  Florencia Suárez
+johanna-pons.jpg  →  Johanna Pons
+stefania-ferrari.jpg  →  Stefania Ferrari
+maria-florencia-nunez.jpg  →  María Florencia Nuñez
+gimena-padial.jpg  →  Gimena Padial
+brenda-larreta.jpg  →  Brenda Larreta
+yesica-romano.jpg  →  Yesica Romano
+camila-gabarron.jpg  →  Camila Gabarrón
+magali-flaks.jpg  →  Magalí Flaks
+paola-medina-matteazzi.jpg  →  Paola Medina Matteazzi
+johanna-elias.jpg  →  Johanna Elias
+mayra-lucila-suarez.jpg  →  Mayra Lucila Suárez
+lucila-subiza.jpg  →  Lucila Subiza
+roberto-alvarez.jpg  →  Roberto Álvarez
+federico-ferrari.jpg  →  Federico Ferrari
+silvina-mauricci.jpg  →  Silvina Mauricci
+romina-galindo.jpg  →  Romina Galindo
+ana-carla-masi.jpg  →  Ana Carla Masi
+flor-quintana.jpg  →  Flor Quintana
+jimena-la-torre.jpg  →  Jimena La Torre
+lorena-perez.jpg  →  Lorena Pérez
+denise-obregon.jpg  →  Denise Obregón
+agustina-jaurena.jpg  →  Agustina Jaurena
+lautaro-marchioli.jpg  →  Lautaro Marchioli
+antonella.jpg  →  Antonella
+gustavo-pelaez.jpg  →  Gustavo Peláez
+mariana-szwarcer.jpg  →  Mariana Szwarcer
+barbara-schilliro.jpg  →  Bárbara Schilliro
+sabrina-ancora.jpg  →  Sabrina Áncora
+julieta-latorre.jpg  →  Julieta Latorre
+andrea-soler.jpg  →  Andrea Soler
+micaela.jpg  →  Micaela
+miriam-palumbo.jpg  →  Miriam Palumbo
