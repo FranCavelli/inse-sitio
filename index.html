@@ -4092,6 +4092,41 @@ document.querySelectorAll('[data-filter]').forEach(function(b){b.addEventListene
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
   window.addEventListener('hashchange',function(){document.body.classList.toggle('on-course',location.hash.indexOf('#curso-')===0)});
   document.body.classList.toggle('on-course',location.hash.indexOf('#curso-')===0);
+  // Inscripción real: en inseschool.com los cursos con comisión cargada en el panel se pasan al carrito del sistema (/compra/paso-3).
+  // Lo que no tiene comisión en el panel (carreras sin fecha, talleres, experiencias) sigue por WhatsApp.
+  // LV: clave del carrito de la landing -> [id_curso, modalidad, id_convocatoria] del panel.
+  var LV={
+    "curso-molderia-corte-y-confeccion~0":[83,"presencial",93],
+    "curso-diseno-de-carteras-y-bolsos~0":[92,"presencial",102],
+    "curso-peinado-y-maquillaje-social~0":[89,"presencial",99],
+    "curso-diseno-de-escenografia~0":[74,"presencial",74],
+    "curso-fotografia-basica-e-iluminacion~0":[67,"presencial",58],
+    "curso-diseno-de-lenceria~0":[87,"presencial",97],
+    "curso-emprendimiento-y-direccion-de-negocios~0":[109,"online",148],
+    "curso-asesoramiento-de-imagen-y-personal-styling~3":[1,"grabado",0],
+    "curso-produccion-y-estilismo-de-moda~2":[27,"grabado",0],
+    "curso-diseno-de-indumentaria-y-textil~3":[16,"grabado",0],
+    "curso-diseno-de-corseteria-autogestivo~0":[75,"grabado",0],
+    "curso-molderia-corte-y-confeccion-autogestivo~0":[25,"grabado",0],
+    "curso-diseno-de-indumentaria-y-textil-autogestivo~0":[16,"grabado",0],
+    "curso-produccion-de-moda-y-personal-styling-autogestivo~0":[27,"grabado",0],
+    "curso-colorimetria-autogestivo~0":[40,"grabado",0],
+    "curso-diseno-de-interiores-autogestivo~0":[21,"grabado",0],
+    "curso-diseno-de-espacios-comerciales-visual-merchandising-autogestivo~0":[39,"grabado",0]
+  };
+  if(/(^|\.)inseschool\.com$/.test(location.hostname)){
+    go.addEventListener('click',function(e){
+      var en=cart.filter(function(s){return LV[s]}),wa=cart.filter(function(s){return !LV[s]});
+      if(!en.length)return;
+      e.preventDefault();e.stopPropagation();
+      if(wa.length){var t='Hola INSE! Quiero inscribirme en:\n'+wa.map(function(s,i){return (i+1)+'. '+P[s].t+' ('+P[s].tipo+')'+(P[s].det?'\n   '+P[s].det:'')}).join('\n');
+        window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(t),'_blank','noopener')}
+      go.classList.add('off');
+      en.reduce(function(pr,s){var v=LV[s];return pr.then(function(){return fetch('/ajax/save_to_cart?id_curso='+v[0]+'&modalidad='+v[1]+'&id_convocatoria='+v[2],{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error(r.status)})})},Promise.resolve())
+        .then(function(){cart=wa;save();location.href='/compra/paso-3'})
+        .catch(function(){go.classList.remove('off');location.href='https://wa.me/'+WA+'?text='+encodeURIComponent('Hola INSE! Quiero inscribirme en: '+en.map(function(s){return P[s].t}).join(', '))});
+    },true);
+  }
   render();
 })();
 </script>
