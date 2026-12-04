@@ -77,6 +77,99 @@
       pr + '<button class="btn btn-pink add-cart" type="button" data-add="' + key + '">Inscribirme</button></article>';
   }
 
+  // Tarjetas de "Próximos inicios" a partir de las comisiones del panel
+  function comisiones(C, c, vivas, cuotas, titulo, tipoL, url) {
+    var html = '', n = 0, hechas = {};
+    vivas.forEach(function (mod) {
+      var m = c.modalidades[mod], pr = precios(c, m, cuotas, mod);
+      if (mod === 'grabado') {
+        var kg = 'p' + c.id + '~grabado~0';
+        C.P[kg] = { t: titulo, tipo: tipoL, img: c.imagen, url: url, p: pr.corto, det: 'Autogestivo 100% online · Empezás cuando quieras' + (m.duracion ? ' · ' + m.duracion : '') };
+        C.LV[kg] = [c.id, 'grabado', 0];
+        hechas.grabado = 1;
+        html += tarjeta(kg, 'Empezás cuando quieras', [['Modalidad', NOMBRE_MOD.grabado]].concat(m.duracion ? [['Duración', m.duracion]] : []), pr.html);
+        n++;
+        return;
+      }
+      c.comisiones.filter(function (v) { return v.modalidad === mod; }).forEach(function (v) {
+        var k = 'p' + c.id + '~' + mod + '~' + v.id;
+        var dias = cap(v.dias_horas || m.dias_horarios);
+        C.P[k] = { t: titulo, tipo: tipoL, img: c.imagen, url: url, p: pr.corto, det: (mod === 'presencial' ? 'Presencial' : 'Online en vivo') + (dias ? ' · ' + dias : '') + ' · Inicio ' + fecha(v.inicio) };
+        C.LV[k] = [c.id, mod, v.id];
+        var dl = [['Días', dias || 'A confirmar'], ['Modalidad', NOMBRE_MOD[mod] || mod]];
+        if (m.duracion) dl.push(['Duración', m.duracion]);
+        html += tarjeta(k, 'Inicia el ' + fecha(v.inicio), dl, pr.html, v.cupo > 0 && v.cupo <= 5 ? '¡Quedan ' + v.cupo + ' lugares!' : '');
+        hechas[mod] = 1;
+        n++;
+      });
+    });
+    return { html: html, n: n, hechas: hechas };
+  }
+
+  function tipoDe(c) {
+    if (c.categoria && c.categoria.id === CARRERAS) return 'Carrera';
+    if (c.escuela_verano || (c.categoria && /intensiv/i.test(c.categoria.nombre))) return 'Intensivo';
+    if (/taller/i.test(c.titulo)) return 'Taller';
+    var ms = Object.keys(c.modalidades || {});
+    if (ms.length === 1 && ms[0] === 'grabado') return 'Autogestivo';
+    return 'Curso';
+  }
+
+  // Cursos activos del panel que se pueden comprar y no tienen ficha en la landing: ficha automática + listado + buscador
+  function nuevos(C, data, porId, cuotas) {
+    var usados = {};
+    Object.keys(FICHAS).forEach(function (k) { usados[FICHAS[k][0]] = 1; });
+    var areas = ['Moda', 'Diseño', 'Belleza', 'Fotografía', 'Negocios', 'Comunicación']; // las del buscador de la landing
+    var lista = data.cursos.filter(function (c) {
+      if (usados[c.id] || !c.modalidades) return false;
+      var ms = Object.keys(c.modalidades);
+      return ms.indexOf('grabado') > -1 || c.comisiones.length > 0;
+    });
+    if (!lista.length) return;
+
+    var ultima = $$('.pg').pop(), links = '';
+    lista.forEach(function (c) {
+      var id = 'c-' + c.id, url = '#' + id, tipo = tipoDe(c);
+      var vivas = ['presencial', 'online', 'grabado'].filter(function (m) { return c.modalidades[m]; });
+      var r = comisiones(C, c, vivas, cuotas, c.titulo, tipo, url);
+      var area = c.categoria && areas.indexOf(c.categoria.nombre) > -1 ? c.categoria.nombre : (c.categoria && /negocio|tecnolog/i.test(c.categoria.nombre) ? 'Negocios' : 'Moda');
+      var mods = vivas.map(function (m) { return m === 'grabado' ? 'Autogestivo' : m === 'online' ? 'Online' : 'Presencial'; });
+      var prox = c.comisiones[0];
+      if (!document.getElementById('pg-' + id)) {
+        var pg = document.createElement('div');
+        pg.className = 'pg'; pg.id = 'pg-' + id;
+        pg.innerHTML = '<section class="nf-hero"><div class="wrap"><div>' +
+          '<div class="crumbs"><a href="#inicio">Inicio</a> / <a href="#cursos">Cursos y carreras</a> / <a href="#todos-los-cursos">' + esc(tipo) + '</a></div>' +
+          '<h1>' + esc(c.titulo) + '</h1>' + (c.descripcion ? '<p class="nf-hl">' + esc(c.descripcion) + '</p>' : '') +
+          '<ul class="nf-facts">' + mods.map(function (m) { return '<li>📍 ' + m + '</li>'; }).join('') + (prox ? '<li>🗓 Inicio ' + esc(fecha(prox.inicio)) + '</li>' : '') + '</ul>' +
+          '<div class="nf-cta"><a class="btn btn-pink" href="#' + id + '-inscripcion">Inscribirme</a></div></div>' +
+          (c.imagen ? '<div class="nf-himg"><img src="' + esc(c.imagen) + '" alt="' + esc(c.titulo) + '"></div>' : '') +
+          '</div></section>' +
+          '<section class="nf" id="' + id + '-inscripcion"><div class="wrap"><span class="eyebrow">Próximos inicios</span><h2>Elegí tu fecha y <span class="brush">anotate</span></h2>' +
+          '<div class="nf-car"><div class="nf-inis">' + r.html +
+          '<article class="nf-ini nf-soon"><h3>¿Tenés dudas?</h3><p>Escribinos y te contamos todo sobre el curso.</p><a class="btn btn-line" href="https://wa.me/5491126841055?text=' + encodeURIComponent('Hola INSE! Quiero info sobre: ' + c.titulo) + '" target="_blank" rel="noopener">Consultar por WhatsApp</a></article>' +
+          '</div><button class="nf-arr nf-prev" type="button" aria-label="Anterior">‹</button><button class="nf-arr nf-next" type="button" aria-label="Siguiente">›</button><div class="nf-dots"></div></div></div></section>';
+        ultima.parentNode.insertBefore(pg, ultima.nextSibling);
+        ultima = pg;
+      }
+      C.M[id] = r.n + 1;
+      links += '<a href="' + url + '">' + esc(c.titulo) + '</a>';
+      if (window.COURSES && !COURSES.some(function (x) { return x.url === url; })) {
+        COURSES.push({ t: c.titulo, area: area, tipo: tipo, url: url, img: c.imagen, mod: mods.join(' · '), mes: prox ? cap(fecha(prox.inicio).replace(/^\d+ de /, '')) : 'Inmediato', clases: '', prof: '', tag: mods[0] || '', tagc: 'green', ph: '', word: '', badge: '' });
+      }
+    });
+
+    var of = $('.oferta.of-page');
+    if (of && !document.getElementById('oferta-panel')) {
+      var d = document.createElement('details');
+      d.className = 'of-sec'; d.id = 'oferta-panel';
+      d.innerHTML = '<summary><span>Nuevos cursos</span><small>Recién abiertos · inscripción abierta</small></summary><div class="of-body"><div class="of-grp"><h4>Inscripción abierta</h4>' + links + '</div></div>';
+      of.insertBefore(d, of.firstChild);
+    }
+    // si se entró directo a la ficha automática, mostrarla ahora que existe
+    if (/^#c-\d+/.test(location.hash)) window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }
+
   function aplicar(data) {
     var C = window.INSE_CART;
     if (!C || !data || !data.cursos) return;
@@ -91,7 +184,8 @@
 
       // Curso desactivado en el panel (o sin ninguna de sus modalidades): se ocultan sus tarjetas
       if (!vivas.length) {
-        $$('a[href="#' + ficha + '"]').forEach(function (a) { if (a.matches('.ccard,.course,.tal')) a.style.display = 'none'; });
+        $$('a[href="#' + ficha + '"]').forEach(function (a) { if (a.matches('.ccard,.course,.tal,.oferta a')) a.style.display = 'none'; });
+        if (window.COURSES) for (var i = COURSES.length - 1; i >= 0; i--) if (COURSES[i].url === '#' + ficha) COURSES.splice(i, 1);
         if (sec) $$('.nf-ini:not(.nf-soon)', sec).forEach(function (a) {
           a.innerHTML = '<span class="nf-st">Inscripciones cerradas</span><h3>Por ahora no hay fechas abiertas</h3><p>Escribinos y te avisamos del próximo inicio.</p>';
         });
@@ -102,30 +196,7 @@
       if (!inis) return;
 
       var base = C.P[ficha + '~0'] || {}, titulo = base.t || c.titulo, tipoL = base.tipo || ((c.categoria && c.categoria.nombre) || '');
-      var html = '', n = 0, hechas = {};
-      vivas.forEach(function (mod) {
-        var m = c.modalidades[mod], pr = precios(c, m, cuotas, mod);
-        if (mod === 'grabado') {
-          var kg = 'p' + c.id + '~grabado~0';
-          C.P[kg] = { t: titulo, tipo: tipoL, img: c.imagen, url: '#' + ficha, p: pr.corto, det: 'Autogestivo 100% online · Empezás cuando quieras' + (m.duracion ? ' · ' + m.duracion : '') };
-          C.LV[kg] = [c.id, 'grabado', 0];
-          hechas.grabado = 1;
-          html += tarjeta(kg, 'Empezás cuando quieras', [['Modalidad', NOMBRE_MOD.grabado]].concat(m.duracion ? [['Duración', m.duracion]] : []), pr.html);
-          n++;
-          return;
-        }
-        c.comisiones.filter(function (v) { return v.modalidad === mod; }).forEach(function (v) {
-          var k = 'p' + c.id + '~' + mod + '~' + v.id;
-          var dias = cap(v.dias_horas || m.dias_horarios);
-          C.P[k] = { t: titulo, tipo: tipoL, img: c.imagen, url: '#' + ficha, p: pr.corto, det: (mod === 'presencial' ? 'Presencial' : 'Online en vivo') + (dias ? ' · ' + dias : '') + ' · Inicio ' + fecha(v.inicio) };
-          C.LV[k] = [c.id, mod, v.id];
-          var dl = [['Días', dias || 'A confirmar'], ['Modalidad', NOMBRE_MOD[mod] || mod]];
-          if (m.duracion) dl.push(['Duración', m.duracion]);
-          html += tarjeta(k, 'Inicia el ' + fecha(v.inicio), dl, pr.html, v.cupo > 0 && v.cupo <= 5 ? '¡Quedan ' + v.cupo + ' lugares!' : '');
-          hechas[mod] = 1;
-          n++;
-        });
-      });
+      var r = comisiones(C, c, vivas, cuotas, titulo, tipoL, '#' + ficha), html = r.html, n = r.n, hechas = r.hechas;
 
       // Sin comisiones abiertas en el panel: queda lo escrito en la ficha (consulta por WhatsApp)
       if (!n) return;
@@ -140,6 +211,7 @@
       C.M[ficha] = n + 1; // el "+" de las tarjetas lleva a elegir fecha
     });
 
+    nuevos(C, data, porId, cuotas);
     C.render();
     document.dispatchEvent(new CustomEvent('inse:panel', { detail: data }));
   }
