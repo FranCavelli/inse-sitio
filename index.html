@@ -4067,9 +4067,10 @@ document.querySelectorAll('[data-filter]').forEach(function(b){b.addEventListene
   function link(){var f=form.elements,t='Hola INSE! Quiero inscribirme en:\n'+cart.map(function(s,i){return (i+1)+'. '+P[s].t+' ('+P[s].tipo+')'+(P[s].det?'\n   '+P[s].det:'')+(P[s].p?' · '+P[s].p:'')}).join('\n');
     if(f.nombre.value.trim())t+='\n\nNombre: '+f.nombre.value.trim();if(f.email.value.trim())t+='\nEmail: '+f.email.value.trim();if(f.tel.value.trim())t+='\nTel: '+f.tel.value.trim();
     go.href='https://wa.me/'+WA+'?text='+encodeURIComponent(t);go.classList.toggle('off',!cart.length)}
+  function precio(p){var m=/(\d+)\s*cuotas? de \$\s*([\d.]+)/i.exec(p);if(m)return +m[1]*parseInt(m[2].replace(/\./g,''));m=/\$\s*([\d.]+)/.exec(p);return m?parseInt(m[1].replace(/\./g,'')):0}
   function render(){
     list.innerHTML=cart.map(function(s){var p=P[s];return '<li><a href="#'+s+'" data-close-cart>'+(p.img?'<img src="'+src(p.img)+'" alt="">':'<span class="noimg"></span>')+'</a><div><small>'+esc(p.tipo)+'</small><b>'+esc(p.t)+'</b><span class="det">'+esc(p.det||'')+'</span><span class="pr">'+(p.p||'Valor a confirmar')+'</span></div><button type="button" data-rm="'+s+'" aria-label="Quitar">✕</button></li>'}).join('');
-    var tot=0,pend=0;cart.forEach(function(s){var v=parseInt((P[s].p||'').replace(/\D/g,''));if(v)tot+=v;else pend++});document.querySelector('.ct-v').textContent=(tot?'$'+tot.toLocaleString('es-AR'):'A confirmar')+(tot&&pend?' + a confirmar':'');cnt.textContent=cart.length;cnt.hidden=!cart.length;document.body.classList.toggle('cart-empty-state',!cart.length);
+    var tot=0,pend=0;cart.forEach(function(s){var v=precio(P[s].p||'');if(v)tot+=v;else pend++});document.querySelector('.ct-v').textContent=(tot?'$'+tot.toLocaleString('es-AR'):'A confirmar')+(tot&&pend?' + a confirmar':'');cnt.textContent=cart.length;cnt.hidden=!cart.length;document.body.classList.toggle('cart-empty-state',!cart.length);
     document.querySelectorAll('[data-add]').forEach(function(b){var a=b.dataset.add,on=a.indexOf('~')>-1?cart.indexOf(a)>-1:cart.some(function(x){return x.indexOf(a+'~')===0});b.classList.toggle('in',on);
       if(b.classList.contains('card-add'))b.textContent=on?'✓':'+';else b.textContent=on?'✓ En el carrito':'Agregar al carrito'});
     link()}
