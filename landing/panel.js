@@ -38,6 +38,7 @@
     'curso-diseno-de-interiores-autogestivo': [21, ['grabado']],
     'curso-diseno-de-espacios-comerciales-visual-merchandising-autogestivo': [39, ['grabado']]
   };
+  var CUOTAS_WEB = 3; // la web muestra al menos 3 cuotas sin interés (como el diseño); el sistema de pagos usa su propio ajuste
   var CARRERAS = 3; // categoría "Carreras" del panel: el precio total es la matrícula
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   var NOMBRE_MOD = { presencial: 'Presencial · Caballito · Av. Rivadavia 5040', online: 'Online en vivo', grabado: 'Autogestivo 100% online · a tu ritmo' };
@@ -61,7 +62,7 @@
         html: '<div class="nf-pr"><span class="nf-pl">Matrícula</span><b>' + pesos(total) + '</b><div class="nf-alt"><div><small>Cuota mensual</small><span>' + pesos(cuota) + '</span></div></div></div>'
       };
     }
-    if (cuotas > 1) {
+    if (cuotas > 1 && mod !== 'grabado') {
       return {
         corto: cuotas + ' cuotas de ' + pesos(total / cuotas) + ' con tarjeta',
         html: '<div class="nf-pr"><span class="nf-pl">Con tarjeta de crédito</span><b>' + cuotas + ' cuotas de ' + pesos(total / cuotas) + '</b><span class="nf-cu" style="color:var(--pink);font-weight:800">sin interés</span><div class="nf-alt"><div><small>Precio total</small><span>' + pesos(total) + '</span></div></div></div>'
@@ -175,7 +176,7 @@
     if (!C || !data || !data.cursos) return;
     var porId = {};
     data.cursos.forEach(function (c) { porId[c.id] = c; });
-    var cuotas = +data.cuotas_sin_interes || 1;
+    var cuotas = Math.max(+data.cuotas_sin_interes || 1, CUOTAS_WEB);
 
     Object.keys(FICHAS).forEach(function (ficha) {
       var f = FICHAS[ficha], c = porId[f[0]], mods = f[1];
