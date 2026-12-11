@@ -30,6 +30,14 @@ Fechas de inicio, días y horarios, precios, cuotas, cupos y activar o desactiva
 - Un curso **desactivado** en el panel se oculta de la web.
 - Un curso **nuevo** aparece solo, con una ficha automática, cuando en el panel tiene una comisión abierta (o la modalidad autogestiva activa). Si se quiere una ficha completa con el diseño de las demás, pedírselo a Francisco.
 
+## Cada curso tiene su propia página
+
+Cada ficha se ve también en su propia dirección (por ejemplo `inseschool.com/cursos/beauty/fotografia-profesional`), que es la que aparece en Google. El servidor arma esas páginas a partir de este mismo `index.html`, así que un cambio en una ficha se ve en las dos.
+
+- Cada ficha tiene que seguir siendo un `<div class="pg" id="pg-curso-...">` independiente, uno detrás del otro.
+- Los enlaces entre secciones se siguen escribiendo como `#curso-...`: el servidor los convierte solo en la dirección propia.
+- Una ficha nueva de un curso del panel: agregarla a `FICHAS` en `landing/panel.js`. Así toma la dirección del curso.
+
 ## Archivos nuevos: dónde ponerlos
 
 El servidor solo sirve desde este repo la home (`/`) y las carpetas **`img/`**, **`video/`**, **`programas/`** y **`landing/`**. Cualquier otra ruta (`/js/...`, `/css/...`, `/cursos/...`, `/admin`, `/compra/...`) la atiende el sistema de cursos y pagos. Por eso:
