@@ -4287,9 +4287,9 @@ var INSE_DOCS={"silvana-garcia-marciafava": {"n": "Silvana García Marciafava", 
 
 (function(){
   function init(car){if(car.__nf)return;car.__nf=1;var t=car.querySelector('.nf-inis'),p=car.querySelector('.nf-prev'),n=car.querySelector('.nf-next'),dots=car.querySelector('.nf-dots');
-    var cards=[].slice.call(t.children);
-    function step(){return cards.length>1?cards[1].offsetLeft-cards[0].offsetLeft:t.clientWidth}
-    function pages(){return Math.max(1,Math.round((t.scrollWidth-t.clientWidth)/step())+1)}
+    // las tarjetas se leen cada vez: el panel las reemplaza al llegar las fechas reales
+    function step(){var c=t.children,w=c.length>1?c[1].offsetLeft-c[0].offsetLeft:t.clientWidth;return w>0?w:(t.clientWidth||1)}
+    function pages(){return Math.min(30,Math.max(1,Math.round((t.scrollWidth-t.clientWidth)/step())+1))}
     function build(){dots.innerHTML='';var k=pages();if(k<2){dots.style.display='none';p.style.display=n.style.display='none';return}
       dots.style.display='';p.style.display=n.style.display='';
       for(var i=0;i<k;i++){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Ir a '+(i+1));(function(i){b.onclick=function(){t.scrollTo({left:i*step()})}})(i);dots.appendChild(b)}upd()}
