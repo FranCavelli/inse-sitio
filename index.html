@@ -4032,7 +4032,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var mm=document.querySelector('.mobile-menu');if(mm)mm.classList.remove('open');
     return changed}
   function go(){
-    var h=location.hash.slice(1),page,target=null;
+    var h=location.hash.slice(1)||window.INSE_FICHA||'',page,target=null; // INSE_FICHA: página propia del curso (/cursos/...)
     if(h&&document.getElementById('pg-'+h)&&keys.indexOf(h)<0){show(h);window.scrollTo({top:0,behavior:'instant'});return}
     if(!h||keys.indexOf(h)>-1){page=h||'inicio';var c=show(page);window.scrollTo({top:0,behavior:'instant'});return}
     if(h.indexOf('busqueda-')===0){show('busqueda');window.scrollTo({top:0,behavior:'instant'});if(window.applySearch)window.applySearch(AREAS[h.slice(9)]||'');return}
@@ -4196,8 +4196,8 @@ document.querySelectorAll('[data-filter]').forEach(function(b){b.addEventListene
   document.querySelector('.cart-clear').onclick=function(){cart=[];save();render()};
   form.addEventListener('input',link);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-  window.addEventListener('hashchange',function(){document.body.classList.toggle('on-course',location.hash.indexOf('#curso-')===0)});
-  document.body.classList.toggle('on-course',location.hash.indexOf('#curso-')===0);
+  window.addEventListener('hashchange',function(){document.body.classList.toggle('on-course',(location.hash||'#'+(window.INSE_FICHA||'')).indexOf('#curso-')===0)});
+  document.body.classList.toggle('on-course',(location.hash||'#'+(window.INSE_FICHA||'')).indexOf('#curso-')===0);
   // Inscripción real: en inseschool.com los cursos con comisión cargada en el panel se pasan al carrito del sistema (/compra/paso-3).
   // Lo que no tiene comisión en el panel (carreras sin fecha, talleres, experiencias) sigue por WhatsApp.
   // LV: clave del carrito de la landing -> [id_curso, modalidad, id_convocatoria] del panel.

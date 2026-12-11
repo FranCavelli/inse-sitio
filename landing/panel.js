@@ -152,6 +152,9 @@
           '</div><button class="nf-arr nf-prev" type="button" aria-label="Anterior">‹</button><button class="nf-arr nf-next" type="button" aria-label="Siguiente">›</button><div class="nf-dots"></div></div></div></section>';
         ultima.parentNode.insertBefore(pg, ultima.nextSibling);
         ultima = pg;
+      } else if (r.n) { // página propia del curso: la arma el servidor, acá van las fechas y precios
+        var inis = $('.nf-inis', document.getElementById('pg-' + id)), soon = inis && $('.nf-soon', inis);
+        if (inis) inis.innerHTML = r.html + (soon ? soon.outerHTML : '');
       }
       C.M[id] = r.n + 1;
       links += '<a href="' + url + '">' + esc(c.titulo) + '</a>';
@@ -171,6 +174,27 @@
     if (/^#c-\d+/.test(location.hash)) window.dispatchEvent(new HashChangeEvent('hashchange'));
   }
 
+  // Cada curso tiene su dirección propia (/cursos/...): los enlaces de la home llevan ahí
+  function direcciones(C, rutas) {
+    if (!rutas) return;
+    function destino(h) {
+      if (rutas[h]) return rutas[h];
+      var f = '';
+      Object.keys(rutas).forEach(function (k) { if (h.indexOf(k + '-') === 0 && k.length > f.length) f = k; });
+      return f ? rutas[f] + '#' + h : '';
+    }
+    if (window.COURSES) COURSES.forEach(function (c) { c.url = destino(c.url.slice(1)) || c.url; });
+    Object.keys(C.P).forEach(function (k) { var u = C.P[k].url || ''; if (u.charAt(0) === '#') C.P[k].url = destino(u.slice(1)) || u; });
+    if (window.INSE_FICHA) return; // en la página del curso los enlaces ya vienen resueltos del servidor
+    $$('a[href^="#curso-"],a[href^="#c-"]').forEach(function (a) {
+      var d = destino(a.getAttribute('href').slice(1));
+      if (d) a.setAttribute('href', d);
+    });
+    function ir() { var d = destino(location.hash.slice(1)); if (d) location.replace(d); }
+    window.addEventListener('hashchange', ir);
+    ir(); // enlaces viejos del tipo inseschool.com/#curso-...
+  }
+
   function aplicar(data) {
     var C = window.INSE_CART;
     if (!C || !data || !data.cursos) return;
@@ -185,7 +209,8 @@
 
       // Curso desactivado en el panel (o sin ninguna de sus modalidades): se ocultan sus tarjetas
       if (!vivas.length) {
-        $$('a[href="#' + ficha + '"]').forEach(function (a) { if (a.matches('.ccard,.course,.tal,.oferta a')) a.style.display = 'none'; });
+        var ruta = (data.rutas || {})[ficha];
+        $$('a[href="#' + ficha + '"]' + (ruta ? ',a[href="' + ruta + '"]' : '')).forEach(function (a) { if (a.matches('.ccard,.course,.tal,.oferta a')) a.style.display = 'none'; });
         if (window.COURSES) for (var i = COURSES.length - 1; i >= 0; i--) if (COURSES[i].url === '#' + ficha) COURSES.splice(i, 1);
         if (sec) $$('.nf-ini:not(.nf-soon)', sec).forEach(function (a) {
           a.innerHTML = '<span class="nf-st">Inscripciones cerradas</span><h3>Por ahora no hay fechas abiertas</h3><p>Escribinos y te avisamos del próximo inicio.</p>';
@@ -213,6 +238,7 @@
     });
 
     nuevos(C, data, porId, cuotas);
+    direcciones(C, data.rutas);
     C.render();
     document.dispatchEvent(new CustomEvent('inse:panel', { detail: data }));
   }
