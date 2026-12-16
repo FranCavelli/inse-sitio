@@ -25,6 +25,8 @@
     'curso-maquillaje-profesional': [31, ['presencial', 'online']],
     'curso-fotografia-profesional': [50, ['presencial', 'online']],
     'curso-diseno-de-vidrieras-y-visual-merchandising': [17, ['presencial', 'online']],
+    'curso-molderia-corte-y-confeccion-anual': [25, ['presencial', 'online']],
+    'curso-diseno-y-arquitectura-de-interiores': [21, ['presencial', 'online']],
     'curso-organizacion-de-eventos-integrales': [7, ['presencial', 'online', 'grabado']],
     'curso-taller-de-modelaje-profesional-unisex-para-teens': [80, ['presencial']],
     'curso-taller-de-fotografia-integral-y-creativa-para-teens': [91, ['presencial']],
@@ -39,7 +41,7 @@
     'curso-diseno-de-espacios-comerciales-visual-merchandising-autogestivo': [39, ['grabado']]
   };
   var CUOTAS_WEB = 3; // la web muestra al menos 3 cuotas sin interés (como el diseño); el sistema de pagos usa su propio ajuste
-  var CARRERAS = 3; // categoría "Carreras" del panel: el precio total es la matrícula
+  var CARRERAS = 3; // categoría "Carreras" del panel
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   var NOMBRE_MOD = { presencial: 'Presencial · Caballito · Av. Rivadavia 5040', online: 'Online en vivo', grabado: 'Autogestivo 100% online · a tu ritmo' };
 
@@ -56,10 +58,12 @@
   function precios(c, m, cuotas, mod) {
     var total = +m.precio_total || 0, cuota = +m.precio_cuota || 0;
     if (!total) return { corto: '', html: '<div class="nf-pr"><span class="nf-pl">Valor</span><b>A confirmar</b></div>' };
-    if (c.categoria && c.categoria.id === CARRERAS && cuota > 0 && mod !== 'grabado') {
+    // Con inscripción y cuota cargadas en el panel, el precio total es la matrícula y después van las cuotas mensuales
+    if (+m.precio_inscripcion > 0 && cuota > 0 && mod !== 'grabado') {
+      var nc = +m.cantidad_cuotas || 0;
       return {
         corto: 'Matrícula ' + pesos(total),
-        html: '<div class="nf-pr"><span class="nf-pl">Matrícula</span><b>' + pesos(total) + '</b><div class="nf-alt"><div><small>Cuota mensual</small><span>' + pesos(cuota) + '</span></div></div></div>'
+        html: '<div class="nf-pr"><span class="nf-pl">Matrícula</span><b>' + pesos(total) + '</b><div class="nf-alt"><div><small>' + (nc > 1 ? nc + ' cuotas mensuales de' : 'Cuota mensual') + '</small><span>' + pesos(cuota) + '</span></div></div></div>'
       };
     }
     if (cuotas > 1 && mod !== 'grabado') {
