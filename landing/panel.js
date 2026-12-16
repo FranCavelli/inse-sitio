@@ -148,7 +148,7 @@
           '<h1>' + esc(c.titulo) + '</h1>' + (c.descripcion ? '<p class="nf-hl">' + esc(c.descripcion) + '</p>' : '') +
           '<ul class="nf-facts">' + mods.map(function (m) { return '<li>📍 ' + m + '</li>'; }).join('') + (prox ? '<li>🗓 Inicio ' + esc(fecha(prox.inicio)) + '</li>' : '') + '</ul>' +
           '<div class="nf-cta"><a class="btn btn-pink" href="#' + id + '-inscripcion">Inscribirme</a></div></div>' +
-          (c.imagen ? '<div class="nf-himg"><img src="' + esc(c.imagen) + '" alt="' + esc(c.titulo) + '"></div>' : '') +
+          (c.imagen ? '<div class="nf-himg"><img src="' + esc(c.imagen) + '" alt="' + esc(c.titulo) + '" loading="lazy"></div>' : '') +
           '</div></section>' +
           '<section class="nf" id="' + id + '-inscripcion"><div class="wrap"><span class="eyebrow">Próximos inicios</span><h2>Elegí tu fecha y <span class="brush">anotate</span></h2>' +
           '<div class="nf-car"><div class="nf-inis">' + r.html +

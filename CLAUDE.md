@@ -42,7 +42,8 @@ Cada ficha se ve también en su propia dirección (por ejemplo `inseschool.com/c
 
 El servidor solo sirve desde este repo la home (`/`) y las carpetas **`img/`**, **`video/`**, **`programas/`** y **`landing/`**. Cualquier otra ruta (`/js/...`, `/css/...`, `/cursos/...`, `/admin`, `/compra/...`) la atiende el sistema de cursos y pagos. Por eso:
 
-- Imágenes en `img/` (JPG o WebP, idealmente de menos de 300 KB).
+- Imágenes en `img/` (JPG o WebP, hasta 1100 px de ancho y menos de 200 KB). Toda `<img>` nueva lleva `loading="lazy"`: sin eso, el celular la baja aunque esté en una sección que no se ve.
+- Un `<video>` que se reproduce solo lleva `data-auto preload="none"` y poster, sin `autoplay`: arranca cuando se ve.
 - Videos en `video/` (MP4 cortos, con su portada `.jpg`).
 - PDF de programas en `programas/`.
 - No crear carpetas nuevas en la raíz: no van a cargar.
