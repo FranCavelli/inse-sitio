@@ -4318,5 +4318,26 @@ function run(el){if(el.dataset.cnt)return;var t=el.textContent.trim(),m=t.match(
 el.style.minWidth=el.offsetWidth+'px';function f(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/d),e=1-Math.pow(1-k,3);el.textContent=p+Math.round(n*e)+s;if(k<1)requestAnimationFrame(f)}el.textContent=p+'0'+s;requestAnimationFrame(f)}
 function init(){var els=[].slice.call(document.querySelectorAll(sel));if(!('IntersectionObserver' in window)){return}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){run(e.target);io.unobserve(e.target)}})},{threshold:.4});els.forEach(function(el){io.observe(el)});
 window.addEventListener('hashchange',function(){setTimeout(function(){els.forEach(function(el){if(!el.dataset.cnt){io.unobserve(el);io.observe(el)}})},60)})}
-if(document.readyState!=='loading')init();else document.addEventListener('DOMContentLoaded',init)})();</script><script src="landing/panel.js" defer></script>
+if(document.readyState!=='loading')init();else document.addEventListener('DOMContentLoaded',init)})();</script><script>
+/* Docentes de los cursos que no tienen ficha propia y se muestran con la ficha automática del panel (id "pg-c-" + id del curso en el panel).
+   Para sumar uno: agregá  id del curso en el panel: 'clave del docente en INSE_DOCS'. */
+(function(){
+  var DOC_AUTO={18:'maria-florencia-suarez',93:'maria-florencia-nunez',104:'federico-ferrari',20:'gustavo-pelaez',102:'damian-de-luca',51:'lautaro-marchioli'};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  document.addEventListener('inse:panel',function(){
+    Object.keys(DOC_AUTO).forEach(function(id){
+      var pg=document.getElementById('pg-c-'+id), d=window.INSE_DOCS&&INSE_DOCS[DOC_AUTO[id]];
+      if(!pg||!d||pg.querySelector('.nf-doc'))return;
+      var facts=pg.querySelector('.nf-facts'); if(facts)facts.appendChild(el('li',null,'👤 Prof. '+d.n));
+      var sec=el('section','nf'); sec.id='c-'+id+'-docente';
+      var w=el('div','wrap'); w.appendChild(el('span','eyebrow','Tu docente'));
+      var box=el('div','nf-doc'), img=el('img'); img.src=d.foto; img.alt=d.n; img.loading='lazy'; box.appendChild(img);
+      var tx=el('div'); tx.appendChild(el('b',null,d.n));
+      var bio=String(d.bio||'').split(/(?<=\.)\s/)[0]; tx.appendChild(el('p',null,d.esp+'. '+bio)); box.appendChild(tx); w.appendChild(box); sec.appendChild(w);
+      var ins=document.getElementById('c-'+id+'-inscripcion'); if(ins&&ins.parentNode===pg)ins.after(sec); else pg.appendChild(sec);
+    });
+  });
+})();
+</script>
+<script src="landing/panel.js" defer></script>
 </body></html>
