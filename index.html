@@ -4403,6 +4403,17 @@ if(document.readyState!=='loading')init();else document.addEventListener('DOMCon
 (function(){
   var DOC_AUTO={18:'maria-florencia-suarez',93:'maria-florencia-nunez',104:'federico-ferrari',20:'gustavo-pelaez',102:'damian-de-luca',51:'lautaro-marchioli',36:'lautaro-marchioli',30:'lautaro-marchioli',28:'gustavo-pelaez',26:'paloma-farias',15:'paola-medina-matteazzi',23:'stefania-ferrari',24:'stefania-ferrari',25:'lautaro-marchioli',21:'gustavo-pelaez'};
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  /* Programas en PDF de los cursos con ficha automática: id del curso en el panel: 'archivo en programas/'. */
+  var PROG_AUTO={36:'diseno-de-sastreria.pdf',93:'diseno-grafico-y-comunicacion-visual.pdf'};
+  document.addEventListener('inse:panel',function(){
+    Object.keys(PROG_AUTO).forEach(function(id){
+      var pg=document.getElementById('pg-c-'+id), cta=pg&&pg.querySelector('.nf-cta');
+      if(!cta||cta.querySelector('a[download]'))return;
+      var a=document.createElement('a'); a.className='btn btn-line'; a.href='/programas/'+PROG_AUTO[id]; a.setAttribute('download','');
+      a.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Descargar programa';
+      cta.appendChild(a);
+    });
+  });
   document.addEventListener('inse:panel',function(){
     Object.keys(DOC_AUTO).forEach(function(id){
       var pg=document.getElementById('pg-c-'+id), d=window.INSE_DOCS&&INSE_DOCS[DOC_AUTO[id]];
